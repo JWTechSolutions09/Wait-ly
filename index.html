@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html class="light" lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Wait-Ly | The Ethereal Precision in Queuing</title>
+  <link rel="icon" href="LogoWaitly.png" type="image/png" sizes="any"/>
+  <link rel="apple-touch-icon" href="LogoWaitly.png"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#4F46E5",
+            "on-primary": "#ffffff",
+            "secondary": "#0EA5E9",
+            "on-secondary": "#ffffff",
+            "primary-container": "#EEF2FF",
+            "on-primary-container": "#312E81",
+            "secondary-container": "#E0F2FE",
+            "on-secondary-container": "#0369A1",
+            "background": "#F8FAFC",
+            "surface": "#ffffff",
+            "on-surface": "#0F172A",
+            "on-surface-variant": "#475569",
+            "outline": "#94A3B8",
+            "surface-container-low": "#F1F5F9",
+            "surface-container-high": "#E2E8F0",
+            "surface-container-highest": "#CBD5E1",
+            "surface-container-lowest": "#ffffff"
+          },
+          fontFamily: {
+            "headline": ["Manrope"],
+            "body": ["Inter"],
+            "label": ["Inter"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    .glass-nav {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .text-shadow-sm {
+      text-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .neumorphic-inset {
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.02), inset -1px -1px 2px rgba(255,255,255,0.8);
+    }
+    .bg-glow-sky {
+      background: radial-gradient(circle at center, rgba(14, 165, 233, 0.1) 0%, transparent 70%);
+    }
+    .hero-bg-glow {
+      position: relative;
+    }
+    .hero-bg-glow::before {
+      content: '';
+      position: absolute;
+      inset: -25%;
+      background: radial-gradient(circle at 28% 38%, rgba(14, 165, 233, 0.14) 0%, transparent 52%),
+                  radial-gradient(circle at 78% 62%, rgba(79, 70, 229, 0.08) 0%, transparent 48%);
+      animation: glow-drift 20s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+    @keyframes glow-drift {
+      from { transform: translate(0, 0) scale(1); opacity: 1; }
+      to { transform: translate(2.5%, -3%) scale(1.06); opacity: 0.92; }
+    }
+    @keyframes fade-in-down {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float-soft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes orbit-spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes shimmer-sweep {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    @keyframes logo-pop {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes decor-float {
+      0%, 100% { transform: rotate(3deg) translateY(0); }
+      50% { transform: rotate(5deg) translateY(-6px); }
+    }
+    @keyframes decor-float-alt {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(-8deg) translateY(8px); }
+    }
+    @keyframes icon-wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-8deg); }
+      75% { transform: rotate(8deg); }
+    }
+    .animate-site-header {
+      animation: fade-in-down 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .announce-bar {
+      position: relative;
+      overflow: hidden;
+    }
+    .announce-bar > span {
+      position: relative;
+      z-index: 1;
+    }
+    .announce-bar::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.2) 50%, transparent 65%);
+      background-size: 220% 100%;
+      animation: shimmer-sweep 5.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .brand-logo-img {
+      animation: logo-pop 0.65s cubic-bezier(0.34, 1.2, 0.64, 1) 0.1s forwards;
+      opacity: 0;
+    }
+    .hero-stagger > * {
+      opacity: 0;
+      animation: fade-in-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .hero-stagger > *:nth-child(1) { animation-delay: 0.08s; }
+    .hero-stagger > *:nth-child(2) { animation-delay: 0.18s; }
+    .hero-stagger > *:nth-child(3) { animation-delay: 0.28s; }
+    .hero-stagger > *:nth-child(4) { animation-delay: 0.36s; }
+    .hero-stagger > *:nth-child(5) { animation-delay: 0.44s; }
+    .mockup-float {
+      animation: float-soft 8s ease-in-out infinite;
+      animation-delay: 0.8s;
+    }
+    .decor-layer-a {
+      animation: decor-float 14s ease-in-out infinite;
+    }
+    .decor-layer-b {
+      animation: decor-float-alt 16s ease-in-out infinite;
+    }
+    .orbit-accent {
+      animation: orbit-spin 14s linear infinite;
+    }
+    .badge-icon-pulse .material-symbols-outlined {
+      animation: icon-wiggle 2.5s ease-in-out infinite;
+      animation-delay: 1.2s;
+    }
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(1.5rem);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-scale {
+      opacity: 0;
+      transform: scale(0.97);
+      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal-scale.is-visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .reveal-delay-1 { transition-delay: 0.08s; }
+    .reveal-delay-2 { transition-delay: 0.16s; }
+    .reveal-delay-3 { transition-delay: 0.24s; }
+    .reveal-delay-4 { transition-delay: 0.32s; }
+    section[id] {
+      scroll-margin-top: 7.5rem;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-bg-glow::before,
+      .announce-bar::after,
+      .mockup-float,
+      .decor-layer-a,
+      .decor-layer-b,
+      .orbit-accent,
+      .badge-icon-pulse .material-symbols-outlined,
+      .animate-site-header,
+      .brand-logo-img,
+      .hero-stagger > * {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .reveal-on-scroll,
+      .reveal-scale {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .skip-link {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .skip-link:focus {
+      position: fixed;
+      left: 1rem;
+      top: 6.5rem;
+      z-index: 200;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0.5rem 1rem;
+      overflow: visible;
+      clip: auto;
+      white-space: normal;
+      background: #4F46E5;
+      color: #fff;
+      border-radius: 0.5rem;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface font-body selection:bg-secondary-container selection:text-on-secondary-container">
+  <a href="#contenido-principal" class="skip-link font-body text-sm">Saltar al contenido</a>
+
+  <header class="fixed top-0 left-0 right-0 z-50 shadow-sm animate-site-header">
+    <div class="announce-bar bg-secondary text-on-secondary text-center text-xs sm:text-sm font-headline font-semibold py-2 px-4 leading-snug" role="status" aria-live="polite">
+      <span class="inline-flex items-center gap-1.5 justify-center flex-wrap">
+        <span class="material-symbols-outlined text-base" aria-hidden="true">schedule</span>
+        Próximamente — Wait-Ly aún no está disponible. Deja tu correo y te avisamos del lanzamiento.
+      </span>
+    </div>
+    <nav class="bg-white/90 backdrop-blur-xl border-b border-slate-100" aria-label="Principal">
+      <div class="flex justify-between items-center px-6 py-3 max-w-7xl mx-auto relative">
+        <a href="#top" class="flex items-center gap-2 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2" id="brand-link">
+          <img src="LogoWaitly.png" alt="Wait-Ly" class="brand-logo-img h-9 w-auto object-contain" width="120" height="36" loading="eager"/>
+          <span class="text-xl font-bold tracking-tighter text-primary font-headline hidden sm:inline">Wait-Ly</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8">
+          <a class="text-on-surface-variant hover:text-primary font-headline font-semibold tracking-tight transition-all duration-300" href="#clientes">Para Clientes</a>
+          <a class="text-on-surface-variant hover:text-primary font-headline font-semibold tracking-tight transition-all duration-300" href="#negocios">Para Negocios</a>
+        </div>
+        <div class="flex items-center gap-3">
+          <button type="button" class="bg-primary text-on-primary px-5 py-2.5 rounded-full font-headline font-semibold text-sm hover:shadow-lg hover:shadow-primary/20 active:scale-95 duration-200 ease-in-out transition-all" data-action="scroll-waitlist" aria-controls="lista-espera">
+            Join Waitlist
+          </button>
+          <button type="button" class="md:hidden p-2 rounded-lg text-on-surface hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="nav-menu-btn" aria-expanded="false" aria-controls="mobile-menu" aria-label="Abrir menú">
+            <span class="material-symbols-outlined text-2xl" aria-hidden="true">menu</span>
+          </button>
+        </div>
+        <div class="hidden absolute top-full left-0 right-0 mt-0 mx-6 py-4 px-4 bg-white border border-slate-100 rounded-xl shadow-lg md:hidden" id="mobile-menu">
+          <div class="flex flex-col gap-4">
+            <a class="text-on-surface-variant hover:text-primary font-headline font-semibold py-2" href="#clientes" data-close-mobile-menu>Para Clientes</a>
+            <a class="text-on-surface-variant hover:text-primary font-headline font-semibold py-2" href="#negocios" data-close-mobile-menu>Para Negocios</a>
+            <button type="button" class="text-left text-primary font-headline font-semibold py-2" data-action="scroll-waitlist" data-close-mobile-menu>Lista de espera</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="contenido-principal" class="pt-[7.25rem] sm:pt-32">
+    <span id="top" class="sr-only">Inicio</span>
+    <!-- Hero Section -->
+    <section class="hero-bg-glow relative px-6 py-20 lg:py-32 overflow-hidden bg-glow-sky" aria-labelledby="hero-heading">
+      <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 items-center relative z-[1]">
+        <div class="z-10 hero-stagger">
+          <img src="LogoWaitly.png" alt="Wait-Ly" class="h-16 sm:h-20 mb-10 w-auto object-contain max-w-[220px]" width="220" height="80" loading="eager"/>
+          <h1 id="hero-heading" class="font-headline font-extrabold text-5xl lg:text-7xl text-on-surface leading-[1.1] tracking-tighter mb-8">
+            Your time, <br/><span class="text-secondary">your way.</span>
+          </h1>
+          <p class="text-lg md:text-xl text-on-surface-variant max-w-lg mb-8 leading-relaxed font-light">
+            Wait-Ly lets you find local services and join virtual queues from your phone. Reclaiming the minutes that matter.
+          </p>
+          <p class="badge-icon-pulse text-sm font-headline font-semibold text-primary mb-6 inline-flex items-center gap-2 bg-primary-container/80 px-3 py-1.5 rounded-full">
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">rocket_launch</span>
+            Coming soon — registro solo para avisos de lanzamiento
+          </p>
+          <div class="max-w-md">
+            <form class="js-waitlist-form flex flex-col sm:flex-row gap-3 p-2 bg-surface-container-low rounded-2xl neumorphic-inset" id="form-hero-waitlist" novalidate>
+              <label class="sr-only" for="email-hero">Correo electrónico</label>
+              <input id="email-hero" name="email" class="flex-grow bg-transparent border-none focus:ring-0 px-4 py-3 text-on-surface placeholder:text-outline/60" placeholder="Tu correo electrónico" required type="email" autocomplete="email" inputmode="email"/>
+              <button class="bg-primary text-on-primary px-8 py-3 rounded-xl font-headline font-bold text-sm shadow-lg hover:brightness-110 hover:shadow-primary/30 transition-all" type="submit">
+                Get Early Access
+              </button>
+            </form>
+            <p class="text-xs text-outline mt-4 px-2 italic">No spam: solo novedades cuando estemos listos.</p>
+          </div>
+        </div>
+        <!-- Hero Visual -->
+        <div class="relative lg:h-[600px] flex items-center justify-center">
+          <div class="relative w-full aspect-square max-w-lg mockup-float">
+            <div class="absolute inset-0 bg-secondary/5 rounded-[40px] decor-layer-a" aria-hidden="true"></div>
+            <div class="absolute inset-0 bg-primary/5 rounded-[40px] decor-layer-b" aria-hidden="true"></div>
+            <div class="absolute inset-4 bg-white rounded-[32px] shadow-2xl overflow-hidden flex flex-col border border-slate-100">
+              <div class="h-12 bg-slate-50 flex items-center px-4 gap-2 border-b border-slate-100">
+                <div class="w-3 h-3 rounded-full bg-slate-200" aria-hidden="true"></div>
+                <div class="w-3 h-3 rounded-full bg-slate-200" aria-hidden="true"></div>
+                <img src="LogoWaitly.png" alt="" class="ml-auto h-6 w-auto object-contain opacity-70" width="80" height="24" loading="lazy"/>
+              </div>
+              <div class="flex-grow p-8">
+                <div class="space-y-6">
+                  <div class="h-8 bg-slate-100 rounded-lg w-3/4" aria-hidden="true"></div>
+                  <div class="grid grid-cols-2 gap-4">
+                    <div class="aspect-video bg-slate-50 rounded-xl border border-slate-100" aria-hidden="true"></div>
+                    <div class="aspect-video bg-slate-50 rounded-xl border border-slate-100" aria-hidden="true"></div>
+                  </div>
+                  <div class="space-y-3">
+                    <div class="h-4 bg-slate-100 rounded w-full" aria-hidden="true"></div>
+                    <div class="h-4 bg-slate-100 rounded w-5/6" aria-hidden="true"></div>
+                  </div>
+                  <div class="flex justify-center py-4">
+                    <div class="relative w-32 h-32 rounded-full border-2 border-slate-100 flex items-center justify-center">
+                      <div class="absolute inset-0 rounded-full border-2 border-transparent border-t-primary orbit-accent" aria-hidden="true"></div>
+                      <span class="font-headline font-bold text-2xl text-primary">12m</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 bg-surface-container-low" id="clientes">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="mb-16 reveal-on-scroll">
+          <span class="text-secondary font-headline font-bold tracking-widest text-xs uppercase bg-secondary-container px-3 py-1 rounded-full">Para Clientes</span>
+          <h2 class="font-headline font-extrabold text-4xl mt-6 text-on-surface">Experience Freedom.</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="md:col-span-2 bg-surface-container-lowest p-10 rounded-[2rem] flex flex-col justify-between group overflow-hidden relative border border-white shadow-sm reveal-on-scroll reveal-delay-1">
+            <div>
+              <span class="material-symbols-outlined text-4xl text-secondary mb-6" aria-hidden="true">explore</span>
+              <h3 class="font-headline font-bold text-2xl mb-4">Discover local favorites</h3>
+              <p class="text-on-surface-variant font-light max-w-md">Our intelligent discovery engine connects you with the best services in your immediate vicinity, curated for quality and speed.</p>
+            </div>
+            <div class="mt-12 h-48 bg-slate-50 rounded-2xl overflow-hidden">
+              <img alt="" class="w-full h-full object-cover grayscale opacity-50 group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHiSmxjaesQwj6LpiWYE8z4Yn5vmocCzEc4521J9jY-Np0a8_tFRPHDi87wuwGowwktUluLs--aSW7PYGZ1yHmuzXxwYdhDtsrrgXhZEvIm2zqDo1tNvOmeBdCOVzpRIPW-yjaPwBPcvF5ZwUIkftwZRqW-dfPHmnRoFCd2St_R4w_yp6-OOCv4FgKWk2r04nUQVoYDVsua7XTfyTZrGV7YdHcg6jPmPPN9GQw2qQGRM61N113GBD1oaBGBLE-_AFpfj8X5mKh6A" loading="lazy"/>
+            </div>
+          </div>
+          <div class="bg-primary p-10 rounded-[2rem] text-on-primary flex flex-col justify-center text-center shadow-xl shadow-primary/20 reveal-on-scroll reveal-delay-2">
+            <div class="mb-8">
+              <span class="material-symbols-outlined text-6xl mb-6 text-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">nest_clock_farsight_analog</span>
+            </div>
+            <h3 class="font-headline font-bold text-2xl mb-4">Real-time queueing</h3>
+            <p class="text-primary-container/80 font-light">Join the line from your sofa. Track your progress with ethereal precision.</p>
+          </div>
+          <div class="md:col-span-1 bg-surface-container-lowest p-10 rounded-[2rem] border border-white shadow-sm reveal-on-scroll reveal-delay-3">
+            <span class="material-symbols-outlined text-4xl text-secondary mb-6" aria-hidden="true">verified_user</span>
+            <h3 class="font-headline font-bold text-2xl mb-4">Secure payments</h3>
+            <p class="text-on-surface-variant font-light">One-tap checkout with bank-grade encryption. Focus on the service, not the transaction.</p>
+          </div>
+          <div class="md:col-span-2 bg-slate-200 rounded-[2rem] overflow-hidden relative min-h-[300px] reveal-on-scroll reveal-delay-4">
+            <img alt="" class="absolute inset-0 w-full h-full object-cover grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKFQT3InDfAVhoW17DTDkidltuWe3xttv_A3rp8IoK471AzqhP1KvCeJB4EstOGQbj3HgLLzpa2RyTA4UXsaabU6eViA7wMl1FDY3WXtGe3t2ur5AY5j1ZS-6Du-C5kKxzmvc7r0oLhhdXbnBI-h7xlgSQloJFxTlak6I-_sRb95p0BWuXNwXbCIEDfyScQ93VVlWXLoPtxeQT-UdaAyUcVa_uUYjXjLGP25swfxi8SuEnRcGG3GhyMQNdD8sFWBILmzPRXiqXuA" loading="lazy"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-primary/80 to-transparent flex items-end p-10">
+              <p class="text-white font-headline font-semibold text-lg">Reclaim 45 hours a year of waiting time.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 bg-surface" id="negocios">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-16 gap-8">
+          <div class="max-w-xl reveal-on-scroll">
+            <span class="text-primary font-headline font-bold tracking-widest text-xs uppercase bg-primary-container px-3 py-1 rounded-full">Para Negocios</span>
+            <h2 class="font-headline font-extrabold text-4xl lg:text-5xl mt-6 text-on-surface leading-tight">Empower your operations with quiet efficiency.</h2>
+          </div>
+          <div class="pb-2 reveal-on-scroll reveal-delay-2">
+            <button type="button" class="flex items-center gap-2 font-headline font-bold text-secondary group" data-action="coming-soon" data-coming-soon-title="Soluciones para negocios">
+              Business Solutions <span class="material-symbols-outlined group-hover:translate-x-1 transition-transform" aria-hidden="true">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div class="grid grid-cols-1 gap-8">
+            <div class="flex gap-6 items-start p-6 rounded-3xl hover:bg-primary-container/30 transition-colors duration-300 reveal-on-scroll reveal-delay-1">
+              <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-slate-100 transition-transform duration-300 hover:scale-105">
+                <span class="material-symbols-outlined text-primary text-3xl" aria-hidden="true">trending_up</span>
+              </div>
+              <div>
+                <h4 class="font-headline font-bold text-xl mb-2">Grow your business</h4>
+                <p class="text-on-surface-variant font-light leading-relaxed">Attract new customers through our discovery network and reduce walk-away rates with virtual queuing.</p>
+              </div>
+            </div>
+            <div class="flex gap-6 items-start p-6 rounded-3xl hover:bg-primary-container/30 transition-colors duration-300 reveal-on-scroll reveal-delay-2">
+              <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-slate-100 transition-transform duration-300 hover:scale-105">
+                <span class="material-symbols-outlined text-primary text-3xl" aria-hidden="true">inventory_2</span>
+              </div>
+              <div>
+                <h4 class="font-headline font-bold text-xl mb-2">Manage your inventory</h4>
+                <p class="text-on-surface-variant font-light leading-relaxed">Integrated tools to manage slots, staff, and physical capacity in real-time without the noise.</p>
+              </div>
+            </div>
+            <div class="flex gap-6 items-start p-6 rounded-3xl hover:bg-primary-container/30 transition-colors duration-300 reveal-on-scroll reveal-delay-3">
+              <div class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-slate-100 transition-transform duration-300 hover:scale-105">
+                <span class="material-symbols-outlined text-primary text-3xl" aria-hidden="true">groups</span>
+              </div>
+              <div>
+                <h4 class="font-headline font-bold text-xl mb-2">Real-time customer management</h4>
+                <p class="text-on-surface-variant font-light leading-relaxed">Direct communication with your waiting customers. Provide updates and offers with a single tap.</p>
+              </div>
+            </div>
+          </div>
+          <div class="relative bg-slate-100 rounded-[3rem] p-1 h-[500px] overflow-hidden border border-slate-200 reveal-on-scroll reveal-delay-2">
+            <div class="absolute inset-0 grayscale opacity-20" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCIF80yKYH52-d8fsEN8sAGfpU7bcLkcLQbLof9YPjGYyrGhuU1Re7JZ-n_UzD0pxdOeiQnbVxpqp_ekONkv3aVc3go20-vTbw7d0p8meGWnmKM8kBM2NMzHwCNbeos7179PLO67I1UI-KSDZ6V-8QqRpknPc9uFVfNFtNXBnmO2fEbppapdwZLhkdIZVIwEyQzsj23IxU9OR-nS9XXd0eZArxoOMSda0WdyUoDRw1wHi4gEiNNRV3bW896FNRx5iYerKuovXgzNw'); background-position: center;"></div>
+            <div class="relative h-full flex items-center justify-center p-8">
+              <div class="bg-white/90 backdrop-blur shadow-2xl rounded-3xl p-6 w-full max-w-sm border border-slate-100">
+                <div class="flex justify-between items-center mb-6">
+                  <h5 class="font-headline font-bold">Today's Traffic</h5>
+                  <span class="text-xs bg-secondary-container text-on-secondary-container px-2 py-1 rounded-full font-bold">+12%</span>
+                </div>
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-full bg-slate-200" aria-hidden="true"></div>
+                      <span class="text-sm font-medium">John D.</span>
+                    </div>
+                    <span class="text-xs text-outline">In Queue</span>
+                  </div>
+                  <div class="flex items-center justify-between p-3 bg-primary text-on-primary rounded-xl">
+                    <div class="flex items-center gap-3">
+                      <div class="w-8 h-8 rounded-full bg-indigo-400" aria-hidden="true"></div>
+                      <span class="text-sm font-medium">Sarah M.</span>
+                    </div>
+                    <span class="text-xs font-bold">Now Serving</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-24 px-6 text-center" id="lista-espera" aria-labelledby="waitlist-heading">
+      <div class="max-w-3xl mx-auto bg-primary-container rounded-[3rem] p-12 lg:p-20 relative overflow-hidden border border-white shadow-xl reveal-scale">
+        <div class="absolute top-0 right-0 w-64 h-64 bg-secondary/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" aria-hidden="true"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2" aria-hidden="true"></div>
+        <div class="relative z-10">
+          <p class="text-sm font-headline font-bold text-secondary mb-4 tracking-wide uppercase">Coming soon</p>
+          <h2 id="waitlist-heading" class="font-headline font-extrabold text-4xl lg:text-5xl mb-8 leading-tight text-on-primary-container">Ready to stop waiting?</h2>
+          <p class="text-on-primary-container opacity-80 text-lg mb-12 max-w-lg mx-auto">La app aún no está publicada. Únete a la lista y sé de los primeros en probarla.</p>
+          <form class="js-waitlist-form flex flex-col sm:flex-row gap-4 max-w-md mx-auto" id="form-footer-waitlist" novalidate>
+            <label class="sr-only" for="email-footer">Correo electrónico</label>
+            <input id="email-footer" name="email" class="flex-grow rounded-2xl border-transparent bg-white px-6 py-4 focus:ring-primary focus:border-primary shadow-sm" placeholder="Tu correo electrónico" required type="email" autocomplete="email" inputmode="email"/>
+            <button class="bg-primary text-on-primary px-10 py-4 rounded-2xl font-headline font-bold shadow-xl shadow-primary/20 hover:-translate-y-1 hover:brightness-110 transition-all" type="submit">
+              Join Beta
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full py-12 px-6 border-t border-slate-200 bg-white">
+    <div class="flex flex-col md:flex-row justify-between items-center gap-6 max-w-7xl mx-auto reveal-on-scroll">
+      <div class="flex flex-col items-center md:items-start gap-3">
+        <a href="#top" class="flex items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg">
+          <img src="LogoWaitly.png" alt="Wait-Ly" class="h-8 w-auto object-contain" width="100" height="32" loading="lazy"/>
+          <span class="text-lg font-bold text-primary font-headline">Wait-Ly</span>
+        </a>
+        <p class="text-sm tracking-wide text-slate-500 text-center md:text-left">© 2026 Wait-Ly. The Ethereal Precision.</p>
+      </div>
+      <div class="flex flex-wrap justify-center gap-6 md:gap-8">
+        <button type="button" class="text-slate-500 hover:text-primary transition-colors text-sm font-medium" data-action="coming-soon" data-coming-soon-title="Contacto">Contact</button>
+        <button type="button" class="text-slate-500 hover:text-primary transition-colors text-sm font-medium" data-action="coming-soon" data-coming-soon-title="Política de privacidad">Privacy Policy</button>
+        <button type="button" class="text-slate-500 hover:text-primary transition-colors text-sm font-medium" data-action="coming-soon" data-coming-soon-title="Términos de servicio">Terms of Service</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Coming soon -->
+  <div class="fixed inset-0 z-[200] hidden opacity-0 transition-opacity duration-200" id="coming-soon-overlay" aria-hidden="true">
+    <div class="absolute inset-0 bg-on-surface/50 backdrop-blur-sm" data-modal-dismiss tabindex="-1"></div>
+    <div class="relative flex min-h-full items-center justify-center p-4 pointer-events-none">
+      <div class="pointer-events-auto bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 border border-slate-100 transform scale-95 transition-transform duration-200" id="coming-soon-dialog" role="dialog" aria-modal="true" aria-labelledby="coming-soon-title">
+        <div class="flex justify-between items-start gap-4 mb-4">
+          <h3 id="coming-soon-title" class="font-headline font-bold text-xl text-on-surface">Próximamente</h3>
+          <button type="button" class="p-1 rounded-lg text-on-surface-variant hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary" id="coming-soon-close" aria-label="Cerrar">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+        <p class="text-on-surface-variant leading-relaxed mb-2">Esta función no está disponible todavía. Wait-Ly está en preparación.</p>
+        <p class="text-sm text-outline mb-6">Déjanos tu correo en la lista de espera y te avisamos.</p>
+        <button type="button" class="w-full bg-primary text-on-primary py-3 rounded-xl font-headline font-semibold hover:brightness-110 transition-all" data-action="scroll-waitlist">
+          Ir a la lista de espera
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[250] max-w-[min(90vw,24rem)] rounded-xl bg-on-surface text-white px-5 py-4 shadow-xl font-body text-sm opacity-0 translate-y-2 transition-all duration-300 pointer-events-none" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'waitly_waitlist_emails_v1';
+
+      function getStoredEmails() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function storeEmail(email) {
+        var list = getStoredEmails();
+        if (list.indexOf(email) === -1) list.push(email);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (e) { /* ignore */ }
+      }
+
+      function isValidEmail(v) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim());
+      }
+
+      function showToast(message) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = message;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          el.classList.remove('show');
+        }, 4500);
+      }
+
+      var overlay = document.getElementById('coming-soon-overlay');
+      var dialog = document.getElementById('coming-soon-dialog');
+      var titleEl = document.getElementById('coming-soon-title');
+
+      function openComingSoon(title) {
+        if (titleEl) titleEl.textContent = title || 'Próximamente';
+        if (!overlay) return;
+        overlay.classList.remove('hidden');
+        overlay.setAttribute('aria-hidden', 'false');
+        requestAnimationFrame(function () {
+          overlay.classList.remove('opacity-0');
+          if (dialog) dialog.classList.remove('scale-95');
+        });
+        document.body.style.overflow = 'hidden';
+        var closeBtn = document.getElementById('coming-soon-close');
+        if (closeBtn) closeBtn.focus();
+      }
+
+      function closeComingSoon() {
+        if (!overlay) return;
+        overlay.classList.add('opacity-0');
+        if (dialog) dialog.classList.add('scale-95');
+        document.body.style.overflow = '';
+        setTimeout(function () {
+          overlay.classList.add('hidden');
+          overlay.setAttribute('aria-hidden', 'true');
+        }, 200);
+      }
+
+      function scrollToWaitlist() {
+        var target = document.getElementById('lista-espera');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        closeComingSoon();
+        closeMobileMenu();
+      }
+
+      function closeMobileMenu() {
+        var menu = document.getElementById('mobile-menu');
+        var btn = document.getElementById('nav-menu-btn');
+        if (menu) menu.classList.add('hidden');
+        if (btn) {
+          btn.setAttribute('aria-expanded', 'false');
+          var icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) icon.textContent = 'menu';
+        }
+      }
+
+      function toggleMobileMenu() {
+        var menu = document.getElementById('mobile-menu');
+        var btn = document.getElementById('nav-menu-btn');
+        if (!menu || !btn) return;
+        var open = menu.classList.toggle('hidden') === false;
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        var icon = btn.querySelector('.material-symbols-outlined');
+        if (icon) icon.textContent = open ? 'close' : 'menu';
+      }
+
+      document.querySelectorAll('.js-waitlist-form').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var input = form.querySelector('input[type="email"]');
+          var email = input && input.value ? input.value.trim() : '';
+          if (!isValidEmail(email)) {
+            showToast('Introduce un correo válido.');
+            if (input) input.focus();
+            return;
+          }
+          storeEmail(email);
+          showToast('¡Listo! Te avisaremos cuando Wait-Ly esté disponible (coming soon).');
+          form.reset();
+        });
+      });
+
+      document.addEventListener('click', function (e) {
+        var t = e.target.closest('[data-action]');
+        if (!t) return;
+        var action = t.getAttribute('data-action');
+        if (action === 'scroll-waitlist') {
+          e.preventDefault();
+          scrollToWaitlist();
+        }
+        if (action === 'coming-soon') {
+          e.preventDefault();
+          openComingSoon(t.getAttribute('data-coming-soon-title') || 'Próximamente');
+        }
+      });
+
+      document.getElementById('coming-soon-close') && document.getElementById('coming-soon-close').addEventListener('click', closeComingSoon);
+      document.querySelectorAll('[data-modal-dismiss]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          closeComingSoon();
+        });
+      });
+
+      document.getElementById('nav-menu-btn') && document.getElementById('nav-menu-btn').addEventListener('click', toggleMobileMenu);
+
+      document.querySelectorAll('[data-close-mobile-menu]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          closeMobileMenu();
+        });
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) closeComingSoon();
+      });
+
+      document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          var id = a.getAttribute('href');
+          if (!id || id === '#') return;
+          var el = document.querySelector(id);
+          if (el) {
+            e.preventDefault();
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            closeMobileMenu();
+          }
+        });
+      });
+
+      (function initRevealOnScroll() {
+        var revealEls = document.querySelectorAll('.reveal-on-scroll, .reveal-scale');
+        if (!revealEls.length) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          revealEls.forEach(function (el) { el.classList.add('is-visible'); });
+          return;
+        }
+        var ro = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            ro.unobserve(entry.target);
+          });
+        }, { rootMargin: '0px 0px -5% 0px', threshold: 0.06 });
+        revealEls.forEach(function (el) { ro.observe(el); });
+      })();
+    })();
+  </script>
+</body>
+</html>
